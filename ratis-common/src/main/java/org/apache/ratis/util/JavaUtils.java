@@ -270,6 +270,10 @@ public interface JavaUtils {
   }
 
   static void dumpAllThreads(Consumer<String> println) {
+    if (!JmxRegister.isJmxAvailable()) {
+      println.accept("Thread dump is not available: no JMX on this platform");
+      return;
+    }
     final ThreadMXBean threadMxBean = ManagementFactory.getThreadMXBean();
     for (ThreadInfo ti : threadMxBean.dumpAllThreads(true, true)) {
       println.accept(ti.toString());

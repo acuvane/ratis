@@ -19,12 +19,12 @@ package org.apache.ratis.server.storage;
 
 import org.apache.ratis.util.AtomicFileOutputStream;
 import org.apache.ratis.util.FileUtils;
+import org.apache.ratis.util.JmxRegister;
 import org.apache.ratis.util.SizeInBytes;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.lang.management.ManagementFactory;
 import java.nio.channels.FileLock;
 import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +41,7 @@ class RaftStorageDirectoryImpl implements RaftStorageDirectory {
   private static final String META_FILE_NAME = "raft-meta";
   private static final String CONF_EXTENSION = ".conf";
   private static final String BOOTSTRAP_CONF_EXTENSION = ".bootstrap";
-  private static final String JVM_NAME = ManagementFactory.getRuntimeMXBean().getName();
+  private static final String JVM_NAME = JmxRegister.getJvmName();
 
   enum StorageState {
     UNINITIALIZED,

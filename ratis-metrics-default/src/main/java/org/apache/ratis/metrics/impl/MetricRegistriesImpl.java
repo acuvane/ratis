@@ -28,6 +28,7 @@ import java.util.function.Consumer;
 import org.apache.ratis.metrics.MetricRegistries;
 import org.apache.ratis.metrics.MetricRegistryInfo;
 import org.apache.ratis.metrics.RatisMetricRegistry;
+import org.apache.ratis.util.JmxRegister;
 import org.apache.ratis.util.RefCountingMap;
 import org.apache.ratis.util.TimeDuration;
 import org.slf4j.Logger;
@@ -63,7 +64,7 @@ public class MetricRegistriesImpl extends MetricRegistries {
     return registries.put(info, () -> {
       if (reporterRegistrations.isEmpty()) {
         synchronized (registerLock) {
-          if (reporterRegistrations.isEmpty()) {
+          if (reporterRegistrations.isEmpty() && JmxRegister.isJmxAvailable()) {
             if (LOG.isDebugEnabled()) {
               LOG.debug("First MetricRegistry has been created without registering reporters. " +
                   "Hence registering JMX reporter by default.");
