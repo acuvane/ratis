@@ -23,7 +23,6 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.lang.management.ManagementFactory;
 import java.nio.channels.FileLock;
 import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +40,7 @@ public final class ExclusiveFileLock implements AutoCloseable {
   static final Logger LOG = LoggerFactory.getLogger(ExclusiveFileLock.class);
 
   public static final String DEFAULT_LOCK_FILE_NAME = "in_use.lock";
-  static final String JVM_NAME = ManagementFactory.getRuntimeMXBean().getName();
+  static final String JVM_NAME = JmxRegister.getJvmName();
 
   private final File lockFile;
   private FileLock lock;

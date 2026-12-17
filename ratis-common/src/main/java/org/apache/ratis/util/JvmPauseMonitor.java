@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryManagerMXBean;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -63,6 +64,9 @@ public final class JvmPauseMonitor {
   }
 
   static Map<String, GcInfo> getGcTimes() {
+    if (!JmxRegister.isJmxAvailable()) {
+      return Collections.emptyMap(); // only the sleep deviation is measured
+    }
     return ManagementFactory.getGarbageCollectorMXBeans().stream()
         .collect(Collectors.toMap(MemoryManagerMXBean::getName, GcInfo::new));
   }

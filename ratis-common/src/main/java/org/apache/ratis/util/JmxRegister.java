@@ -29,9 +29,35 @@ import java.util.function.Supplier;
 public class JmxRegister {
   static final Logger LOG = LoggerFactory.getLogger(JmxRegister.class);
 
+  private static final boolean JMX_AVAILABLE = isClassAvailable("java.lang.management.ManagementFactory")
+      && isClassAvailable("javax.management.ObjectName");
+
+  private static boolean isClassAvailable(String name) {
+    try {
+      Class.forName(name, false, JmxRegister.class.getClassLoader());
+      return true;
+    } catch (ClassNotFoundException | LinkageError e) {
+      return false;
+    }
+  }
+
+  /** @return true unless the platform has no JMX, as on Android. */
+  public static boolean isJmxAvailable() {
+    return JMX_AVAILABLE;
+  }
+
+  /** @return the JVM's name, such as pid@host, or a placeholder where JMX is absent. */
+  public static String getJvmName() {
+    return JMX_AVAILABLE ? ManagementFactory.getRuntimeMXBean().getName() : "unknown-jvm";
+  }
+
   private ObjectName registeredName;
 
   static ObjectName tryRegister(String name, Object mBean) {
+    if (!JMX_AVAILABLE) {
+      LOG.debug("JMX is not available: skip registering {}", name);
+      return null;
+    }
     final ObjectName objectName;
     try {
       objectName = new ObjectName(name);
@@ -50,6 +76,10 @@ public class JmxRegister {
    * @return the registered name, or, if it fails, return null.
    */
   public synchronized String register(Object mxBean, Iterable<Supplier<String>> names) {
+    if (!JMX_AVAILABLE) {
+      LOG.debug("JMX is not available: skip registering {}", mxBean.getClass());
+      return null; // before the names: building one may itself need javax.management
+    }
     if (registeredName == null) {
       for (Supplier<String> supplier : names) {
         final String name = supplier.get();
