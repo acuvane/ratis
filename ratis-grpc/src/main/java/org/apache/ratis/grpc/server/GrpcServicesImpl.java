@@ -480,7 +480,11 @@ public final class GrpcServicesImpl
         null, request);
 
     final RaftPeerId target = RaftPeerId.valueOf(request.getServerRequest().getReplyId());
-    return getProxies().getProxy(target).requestVote(request);
+    final GrpcServerProtocolClient proxy = getProxies().getProxy(target);
+    // A peer that was down may be back. Without this, a vote request fails at once with UNAVAILABLE until gRPC's
+    // reconnect backoff expires, and an election that needs that peer waits seconds for no reason.
+    proxy.resetConnectBackoff();
+    return proxy.requestVote(request);
   }
 
   @Override
